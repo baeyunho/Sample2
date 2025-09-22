@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>학교 지도 웹앱</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      background: #fff;
+      color: #000;
+    }
+
+    #controls {
+      margin: 20px;
+    }
+
+    #map {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 250px;
+      margin: 20px auto;
+    }
+
+    .room {
+      border: 2px solid black;
+      padding: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .room:hover {
+      background: #eee;
+    }
+
+    /* 팝업 */
+    #popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      border: 2px solid black;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>학교 지도</h1>
+
+  <!-- 층 선택 -->
+  <div id="controls">
+    <label for="floor-select">층 선택: </label>
+    <select id="floor-select">
+      <option value="1">1층</option>
+      <option value="2">2층</option>
+      <option value="3">3층</option>
+      <option value="4">4층</option>
+    </select>
+  </div>
+
+  <!-- 지도 -->
+  <div id="map"></div>
+
+  <!-- 팝업 -->
+  <div id="popup" class="hidden">
+    <div id="popup-content"></div>
+    <button id="close">닫기</button>
+  </div>
+
+  <script>
+    // 층별 데이터
+    const floors = {
+      1: [
+        { name: "교무실", info: "교사들이 근무하는 공간" },
+        { name: "보건실", info: "응급처치 및 건강 관리" },
+        { name: "매점", info: "학생들이 간식 구매" }
+      ],
+      2: [
+        { name: "1학년 1반", info: "1학년 1반 교실" },
+        { name: "1학년 2반", info: "1학년 2반 교실" }
+      ],
+      3: [
+        { name: "2학년 교실", info: "2학년 교실" },
+        { name: "과학실", info: "실험과 수업 진행" }
+      ],
+      4: [
+        { name: "3학년 교실", info: "3학년 교실" },
+        { name: "도서관", info: "책을 읽고 공부하는 공간" }
+      ]
+    };
+
+    const mapDiv = document.getElementById("map");
+    const floorSelect = document.getElementById("floor-select");
+
+    // 층 그리기 함수
+    function renderFloor(floor) {
+      mapDiv.innerHTML = "";
+      floors[floor].forEach(room => {
+        const div = document.createElement("div");
+        div.className = "room";
+        div.textContent = room.name;
+        div.onclick = () => {
+          document.getElementById("popup-content").textContent = room.info;
+          document.getElementById("popup").classList.remove("hidden");
+        };
+        mapDiv.appendChild(div);
+      });
+    }
+
+    // 초기 상태 (1층 표시)
+    renderFloor(1);
+
+    // 층 선택 이벤트
+    floorSelect.addEventListener("change", () => {
+      const floor = floorSelect.value;
+      renderFloor(floor);
+    });
+
+    // 팝업 닫기
+    document.getElementById("close").addEventListener("click", () => {
+      document.getElementById("popup").classList.add("hidden");
+    });
+  </script>
+</body>
+</html>
